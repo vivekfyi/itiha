@@ -513,11 +513,12 @@ pre {
 /* Dual Ledger Grid */
 .dual-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
 }
 
 .ledger-box {
+  min-width: 0;
   border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--bg-elevated);
@@ -831,7 +832,7 @@ td code {
   .dual-grid,
   .tier-layout,
   .split-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .mini-board {
     grid-template-columns: repeat(2, 1fr);
