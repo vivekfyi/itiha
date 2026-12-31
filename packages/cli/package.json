@@ -32,12 +32,18 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/vivekfyi/itiha.git"
+    "url": "git+https://github.com/vivekfyi/itiha.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/vivekfyi/itiha/issues"
   },
   "homepage": "https://github.com/vivekfyi/itiha#readme",
   "scripts": {
     "build": "tsup",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "node -e \"import('node:fs').then(fs=>{fs.copyFileSync('../../README.md','README.md');fs.copyFileSync('../../LICENSE','LICENSE');})\"",
+    "postpack": "node -e \"import('node:fs').then(fs=>{for(const f of ['README.md','LICENSE'])if(fs.existsSync(f))fs.rmSync(f);})\""
   },
   "dependencies": {
     "@modelcontextprotocol/node": "^2.1.3",

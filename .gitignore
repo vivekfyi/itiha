@@ -12,3 +12,6 @@ dist/
 .itiha/.write.lock
 .itiha/runner-control.json
 .worktrees/
+packages/cli/README.md
+packages/cli/LICENSE
+*.tgz
