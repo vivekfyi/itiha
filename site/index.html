@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>itiha — Local-First AI Coding Ledger, MCP Server &amp; Cloud UI</title>
+    <meta
+      name="description"
+      content="itiha (Itihāsa — 'thus it happened') is a zero-infrastructure npx CLI maintaining a dual ledger of AI coding runs, secret-scrubbed transcripts, ADRs, post-mortems, and an autonomous project board across Claude Code, Codex, and Cursor."
+    />
+    <meta property="og:title" content="itiha — Local-First AI Coding Ledger &amp; MCP Server" />
+    <meta
+      property="og:description"
+      content="Secret-scrubbed provenance, SQLite FTS5 search, MCP v2 tooling, and a 4-tier cloud-compatible dashboard in one npx package."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://itiha.dev" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="itiha — Local-First AI Coding Ledger" />
+    <meta
+      name="twitter:description"
+      content="Dual-ledger provenance, mandatory secret scrubbing, MCP v2 server, and cloud-agent dashboard across Claude Code, Codex &amp; Cursor."
+    />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="bg-atmosphere" aria-hidden="true"></div>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="container nav-inner">
+        <a href="#" class="brand" aria-label="itiha home">
+          <img src="./favicon.svg" alt="itiha mark" />
+          <span>itiha</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#dual-ledger">Dual Ledger</a>
+          <a href="#features">Features</a>
+          <a href="#cloud-ui">Cloud UI</a>
+          <a href="#mcp">MCP</a>
+          <a href="#cli">CLI</a>
+          <a href="./demo.html">Live Demo</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a
+            href="https://github.com/vivekfyi/itiha"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-sm star-btn"
+            aria-label="Star vivekfyi/itiha on GitHub"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 .587l3.668 7.431 8.2 1.192-5.934 5.787 1.401 8.168L12 18.896l-7.335 4.269 1.401-8.168L.132 9.21l8.2-1.192z"
+              />
+            </svg>
+            <span class="btn-text-hide">Star</span>
+            <span class="star-count" data-gh-stars>★</span>
+          </a>
+          <a href="#get-started" class="btn btn-primary btn-sm">Get Started</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero">
+        <div class="container">
+          <a
+            href="https://www.npmjs.com/package/itiha"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hero-badge"
+          >
+            <span class="dot" aria-hidden="true"></span>
+            <span data-npm-version>v0.1.0</span>
+            <span>·</span>
+            <span>MIT Open Source</span>
+            <span>·</span>
+            <span>$0/mo Local-First</span>
+          </a>
+
+          <h1>
+            The local ledger behind every <em>agentic</em> commit.
+          </h1>
+
+          <p class="hero-subtitle">
+            From Sanskrit <strong>Itihāsa</strong> (<em>“thus it happened”</em>). Track AI coding runs,
+            secret-scrubbed transcripts, Architecture Decision Records, post-mortems, and an autonomous
+            project board across <strong>Claude Code</strong>, <strong>OpenAI Codex</strong>, and
+            <strong>Cursor</strong> — from a single <code>npx</code> binary.
+          </p>
+
+          <div class="cmd-bar" id="get-started">
+            <code><span class="cmd-prompt">$</span>npx -y itiha init --key APP</code>
+            <button class="copy-btn" data-copy="npx -y itiha init --key APP" aria-label="Copy init command">
+              Copy
+            </button>
+          </div>
+
+          <div class="hero-ctas">
+            <a href="./demo.html" class="btn btn-primary">
+              Open Live Dashboard Demo
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7" />
+              </svg>
+            </a>
+            <a
+              href="https://github.com/vivekfyi/itiha"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M12 .5C5.648.5.5 5.648.5 12c0 5.084 3.292 9.397 7.868 10.918.575.106.785-.25.785-.556 0-.274-.01-1.182-.015-2.144-3.2.695-3.875-1.358-3.875-1.358-.523-1.33-1.278-1.684-1.278-1.684-1.044-.714.079-.699.079-.699 1.155.082 1.763 1.186 1.763 1.186 1.026 1.758 2.693 1.25 3.349.956.104-.743.402-1.25.73-1.538-2.555-.29-5.242-1.277-5.242-5.684 0-1.256.449-2.283 1.185-3.088-.119-.29-.513-1.46.112-3.044 0 0 .966-.309 3.163 1.179a11.02 11.02 0 0 1 2.88-.387c.977.004 1.961.132 2.88.387 2.196-1.488 3.16-1.179 3.16-1.179.627 1.584.233 2.754.114 3.044.738.805 1.183 1.832 1.183 3.088 0 4.418-2.692 5.39-5.255 5.675.413.356.78 1.058.78 2.133 0 1.54-.014 2.782-.014 3.16 0 .308.208.667.791.554C20.212 21.392 23.5 17.081 23.5 12 23.5 5.648 18.352.5 12 .5z"
+                />
+              </svg>
+              GitHub Repo
+            </a>
+            <a
+              href="https://www.npmjs.com/package/itiha"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn"
+            >
+              npm Package
+            </a>
+          </div>
+
+          <div class="hero-meta">
+            <span>Node &gt;= 22.5</span>
+            <span>SQLite WAL + FTS5</span>
+            <span>MCP SDK v2</span>
+            <span>Zero Cloud Lock-In</span>
+            <span>Mandatory Secret Scrubbing</span>
+          </div>
+
+          <!-- Interactive Mini Preview -->
+          <div class="showcase" aria-label="Interactive itiha dashboard preview">
+            <div class="showcase-bar">
+              <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="showcase-tabs" role="tablist">
+                <button class="showcase-tab active" data-target="board" role="tab">Board</button>
+                <button class="showcase-tab" data-target="ledger" role="tab">Ledger</button>
+                <button class="showcase-tab" data-target="scrub" role="tab">Secret Scrubber</button>
+              </div>
+              <span class="pill pill-emerald">scrubbed locally</span>
+            </div>
+
+            <div class="showcase-body">
+              <div data-panel="board" class="mini-board">
+                <div class="mini-col">
+                  <div class="mini-col-head"><span>Pending</span><span>1</span></div>
+                  <div class="mini-card">
+                    <div class="mini-id">ITH-005</div>
+                    <div class="mini-title">Dogfood M1–M3 on akara-tamagui</div>
+                    <div class="mini-meta">
+                      <span class="pill pill-amber">HUMAN</span>
+                      <span>$0.00</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mini-col">
+                  <div class="mini-col-head"><span>In Progress</span><span>1</span></div>
+                  <div class="mini-card">
+                    <div class="mini-id">AKR-014</div>
+                    <div class="mini-title">Verify WCAG contrast on presets</div>
+                    <div class="mini-meta">
+                      <span class="pill pill-sky">AGENT</span>
+                      <span>12.4k tok</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mini-col">
+                  <div class="mini-col-head"><span>Blocked</span><span>1</span></div>
+                  <div class="mini-card">
+                    <div class="mini-id">API-009</div>
+                    <div class="mini-title">OAuth refresh race condition</div>
+                    <div class="mini-meta">
+                      <span class="pill pill-rose">3/3 CAP</span>
+                      <span>RCA linked</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mini-col">
+                  <div class="mini-col-head"><span>Done</span><span>2</span></div>
+                  <div class="mini-card">
+                    <div class="mini-id">ITH-004</div>
+                    <div class="mini-title">4-tier cloud-compatible UI</div>
+                    <div class="mini-meta">
+                      <span class="pill pill-emerald">VERIFIED</span>
+                      <span>$0.21</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div data-panel="ledger" class="mini-ledger-list hidden">
+                <div class="mini-run">
+                  <div>
+                    <span class="pill pill-emerald">PASSED</span>
+                    <code style="color:#94a3b8;margin-left:0.5rem">ITH-006</code>
+                    <span style="margin-left:0.5rem">Built M4 multi-repo Pulse, DAG view &amp; worktree runner</span>
+                  </div>
+                  <code style="color:#94a3b8;font-size:0.75rem">attempt 2/3 · 19/19 tests</code>
+                </div>
+                <div class="mini-run">
+                  <div>
+                    <span class="pill pill-amber">ADR-0001</span>
+                    <span style="margin-left:0.5rem">Dual-Ledger Architecture &amp; 4-Tier Cloud-Compatible Dashboard</span>
+                  </div>
+                  <code style="color:#94a3b8;font-size:0.75rem">accepted · architecture</code>
+                </div>
+                <div class="mini-run">
+                  <div>
+                    <span class="pill pill-rose">POST-MORTEM</span>
+                    <code style="color:#94a3b8;margin-left:0.5rem">API-009</code>
+                    <span style="margin-left:0.5rem">Quarantined at itiha/blocked/API-009 after 3rd code_logic failure</span>
+                  </div>
+                  <code style="color:#94a3b8;font-size:0.75rem">human review</code>
+                </div>
+              </div>
+
+              <div data-panel="scrub" class="hidden">
+                <div class="code-block">
+                  <pre><code><span style="color:#64748b"># Native agent transcript line (in memory — NEVER written raw)</span>
+DATABASE_URL=postgres://admin:<span style="color:#fb7185">SuperSecretPass99</span>@db.internal:5432/app
+Authorization: Bearer <span style="color:#fb7185">sk-ant-api03-Zx9Yv8Wu7Ts6Rq5Po4...</span>
+
+<span style="color:#64748b"># Stored in .itiha/sessions/*.jsonl, SQLite FTS5 &amp; HTML exports</span>
+DATABASE_URL=postgres://admin:<span style="color:#34d399">[REDACTED:URI_PASSWORD:9a4f1b2c]</span>@db.internal:5432/app
+Authorization: Bearer <span style="color:#34d399">[REDACTED:ANTHROPIC_KEY:4e82c10d]</span></code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dual Ledger Pattern -->
+      <section class="section" id="dual-ledger">
+        <div class="container">
+          <div class="section-head">
+            <div class="eyebrow">Architecture</div>
+            <h2>Two complementary ledgers, side by side.</h2>
+            <p>
+              Git stores what your software looks like today. <code>.itiha/</code> preserves the
+              history, rationale, verification attempts, and failure modes behind how it got there —
+              with zero binary merge conflicts.
+            </p>
+          </div>
+
+          <div class="dual-grid">
+            <div class="ledger-box">
+              <h3>Code Ledger</h3>
+              <p>Authoritative current state of the application and behavioral contracts.</p>
+              <pre class="tree"><code>your-repo/
+├── src/                  <span class="muted"># current software state</span>
+├── tests/                <span class="muted"># deterministic verification</span>
+├── AGENTS.md             <span class="muted"># behavioral contract &amp; 3-attempt cap</span>
+├── .mcp.json             <span class="muted"># exposes `itiha mcp` to agents</span>
+└── .gitleaks.toml        <span class="muted"># defense-in-depth secret scan</span></code></pre>
+            </div>
+
+            <div class="ledger-box accent">
+              <h3>Provenance &amp; Intent Ledger</h3>
+              <p>Append-only JSONL + Markdown committed to Git; SQLite rebuilt on demand.</p>
+              <pre class="tree"><code>.itiha/
+├── index.jsonl           <span class="hi"># append-only run log &amp; telemetry</span>
+├── sessions/*.jsonl      <span class="ok"># secret-scrubbed transcripts</span>
+├── decisions/0001-*.md   <span class="muted"># ADRs w/ supersedes links</span>
+├── postmortems/*.md      <span class="muted"># auto-generated on 3rd failure</span>
+├── board/
+│   ├── vision.md         <span class="muted"># human-owned scope doc</span>
+│   ├── tasks.events.jsonl<span class="hi"># event-sourced &lt;KEY&gt;-&lt;NNN&gt; board</span>
+│   └── state.json        <span class="muted"># gitignored snapshot</span>
+└── ledger.db             <span class="muted"># gitignored SQLite WAL + FTS5</span></code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section class="section" id="features">
+        <div class="container">
+          <div class="section-head">
+            <div class="eyebrow">Capabilities</div>
+            <h2>Built for multi-agent engineering workflows.</h2>
+            <p>
+              Everything runs locally inside one standalone <code>npx</code> package with zero cloud
+              burn and strict security defaults.
+            </p>
+          </div>
+
+          <div class="feature-grid">
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              </div>
+              <h3>Mandatory Secret Scrubber</h3>
+              <p>
+                Tier-1 regex rules plus Shannon entropy detection redact API keys, JWTs, PEM keys,
+                URI passwords, and <code>.env</code> secrets in memory before persistence or export.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+              </div>
+              <h3>Sub-ms SQLite FTS5 Search</h3>
+              <p>
+                Ingests Claude Code, Codex, and Cursor session logs incrementally into WAL-mode
+                SQLite with external-content FTS5 indexes across sessions, ADRs, and post-mortems.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="7" height="7" rx="1" />
+                  <rect x="14" y="3" width="7" height="7" rx="1" />
+                  <rect x="3" y="14" width="7" height="7" rx="1" />
+                  <rect x="14" y="14" width="7" height="7" rx="1" />
+                </svg>
+              </div>
+              <h3>Event-Sourced Project Board</h3>
+              <p>
+                Append-only <code>tasks.events.jsonl</code> with <code>&lt;KEY&gt;-&lt;NNN&gt;</code>
+                IDs, human-owner read-only protection, park-don’t-fix rule, and live telemetry rollups.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                  <path d="m2 17 10 5 10-5" />
+                  <path d="m2 12 10 5 10-5" />
+                </svg>
+              </div>
+              <h3>Native MCP v2 Server</h3>
+              <p>
+                Exposes structured, low-token tools and resources directly from the CLI via
+                <code>@modelcontextprotocol/server</code> v2 (<code>stdio</code> or Streamable HTTP).
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="18" cy="18" r="3" />
+                  <circle cx="6" cy="6" r="3" />
+                  <path d="M6 21V9a9 9 0 0 0 9 9" />
+                </svg>
+              </div>
+              <h3>Autonomous Worktree Runner</h3>
+              <p>
+                Topological task picker creates isolated git worktrees, enforces
+                <code>allowed_paths</code> and cost caps, retries transient failures with backoff,
+                and quarantines 3-attempt failures cleanly.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
+              </div>
+              <h3>Multi-Repo Global Pulse</h3>
+              <p>
+                Register repos in <code>~/.itiha/workspace.json</code> to federate dashboards via
+                read-only SQLite <code>ATTACH</code>, plot critical-path DAGs, and resolve cross-repo
+                dependencies.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4-Tier Cloud UI -->
+      <section class="section" id="cloud-ui">
+        <div class="container">
+          <div class="section-head">
+            <div class="eyebrow">Cloud-Agent Compatible UI</div>
+            <h2>Works on your laptop <em>and</em> inside cloud sandboxes.</h2>
+            <p>
+              When an agent runs inside a remote container where <code>localhost:4321</code> isn’t
+              reachable, <code>itiha</code> delivers the exact same React SPA across four transport
+              tiers.
+            </p>
+          </div>
+
+          <div class="tier-layout">
+            <div class="tier-list" role="tablist">
+              <button class="tier-btn active" data-tier="local" role="tab">
+                <strong>Tier 1 · Local HTTP + SSE</strong>
+                <span>Default on developer machines</span>
+              </button>
+              <button class="tier-btn" data-tier="mcpapp" role="tab">
+                <strong>Tier 2 · MCP Apps (ui://)</strong>
+                <span>Inline iframe inside cloud chats</span>
+              </button>
+              <button class="tier-btn" data-tier="snapshot" role="tab">
+                <strong>Tier 3 · Static HTML Snapshot</strong>
+                <span>Artifacts, CI PRs &amp; offline sharing</span>
+              </button>
+              <button class="tier-btn" data-tier="remote" role="tab">
+                <strong>Tier 4 · Token-Gated Remote</strong>
+                <span>Codespaces &amp; devcontainer forwarding</span>
+              </button>
+            </div>
+
+            <div class="tier-detail">
+              <span class="pill pill-amber" id="tier-pill">Tier 1 · Default</span>
+              <h3 id="tier-title">Local HTTP + SSE Server</h3>
+              <p id="tier-desc">
+                Pre-built React SPA bundled directly inside the npm package and served over
+                127.0.0.1:4321 with live Server-Sent Events whenever .itiha/ updates.
+              </p>
+              <div class="code-block">
+                <button
+                  class="copy-btn"
+                  id="tier-copy"
+                  data-copy="npx -y itiha ui --port 4321"
+                >
+                  Copy
+                </button>
+                <pre><code id="tier-cmd">npx -y itiha ui --port 4321</code></pre>
+              </div>
+              <p id="tier-note" style="margin-top:0.9rem;margin-bottom:0;font-size:0.84rem;color:#687389">
+                Full read/write Board, Ledger, Vision, Global Pulse, DAG view, FTS5 search, and HITL
+                Pause/Resume/Cancel controls.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MCP Section -->
+      <section class="section" id="mcp">
+        <div class="container">
+          <div class="section-head">
+            <div class="eyebrow">Model Context Protocol v2</div>
+            <h2>Drop-in memory for Claude Code, Codex &amp; Cursor.</h2>
+            <p>
+              Save context tokens by letting agents query structured FTS5 endpoints instead of
+              grepping raw JSONL transcripts.
+            </p>
+          </div>
+
+          <div class="split-grid">
+            <div class="code-block">
+              <button
+                class="copy-btn"
+                data-copy='{&#10;  "mcpServers": {&#10;    "itiha": {&#10;      "command": "npx",&#10;      "args": ["-y", "itiha", "mcp", "--repo", "."]&#10;    }&#10;  }&#10;}'
+              >
+                Copy
+              </button>
+              <pre><code>// .mcp.json
+{
+  "mcpServers": {
+    "itiha": {
+      "command": "npx",
+      "args": ["-y", "itiha", "mcp", "--repo", "."]
+    }
+  }
+}</code></pre>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>MCP Tool</th>
+                    <th>Purpose</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>search_decisions</code></td><td>FTS5 query over ADRs &amp; supersession links</td></tr>
+                  <tr><td><code>get_recent_runs</code></td><td>Structured summaries &amp; verification outcomes</td></tr>
+                  <tr><td><code>search_postmortems</code></td><td>Past 3-attempt failures before retrying</td></tr>
+                  <tr><td><code>search_ledger</code></td><td>Unified search across sessions, ADRs &amp; RCAs</td></tr>
+                  <tr><td><code>get_project_state</code></td><td>Live counts, active/blocked items &amp; cost rollup</td></tr>
+                  <tr><td><code>list_tasks</code></td><td>Filter by milestone, status, owner, or <code>ready</code></td></tr>
+                  <tr><td><code>create_task</code></td><td>Append <code>&lt;KEY&gt;-&lt;NNN&gt;</code> (park-don’t-fix)</td></tr>
+                  <tr><td><code>update_task_status</code></td><td>Set status &amp; links (human-owner guarded)</td></tr>
+                  <tr><td><code>add_task_note</code></td><td>Inject supervisor redirect feedback</td></tr>
+                  <tr><td><code>open_dashboard</code></td><td>Renders <code>ui://itiha/dashboard.html</code> MCP App</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CLI Reference & 4-Phase Loop -->
+      <section class="section" id="cli">
+        <div class="container">
+          <div class="section-head">
+            <div class="eyebrow">CLI Reference</div>
+            <h2>One binary. Every workflow.</h2>
+            <p>
+              Run instantly via <code>npx -y itiha</code> with zero global installation required.
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Command</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>itiha init [--key KEY]</code></td><td>Scaffold <code>.itiha/</code>, <code>AGENTS.md</code>, <code>vision.md</code>, <code>.gitleaks.toml</code> &amp; <code>.gitignore</code></td></tr>
+                <tr><td><code>itiha doctor</code></td><td>Check Node runtime, SQLite FTS5, log paths, <code>gitleaks</code> &amp; scrubber self-test</td></tr>
+                <tr><td><code>itiha ingest [--force-all]</code></td><td>Backfill Claude Code, Codex &amp; Cursor logs with mandatory secret scrubbing</td></tr>
+                <tr><td><code>itiha watch</code></td><td>Continuous debounced watcher across <code>.itiha/</code> and native agent directories</td></tr>
+                <tr><td><code>itiha mcp [--transport http]</code></td><td>Serve MCP v2 over <code>stdio</code> (zero stdout noise) or token-gated Streamable HTTP</td></tr>
+                <tr><td><code>itiha ui [--export file.html]</code></td><td>Launch local dashboard or emit a scrubbed single-file HTML snapshot</td></tr>
+                <tr><td><code>itiha board list|create|validate|compact</code></td><td>Manage tasks, check DAG cycles &amp; archive closed milestones</td></tr>
+                <tr><td><code>itiha workspace add|list|remove|pulse</code></td><td>Federate multiple repos in <code>~/.itiha/workspace.json</code></td></tr>
+                <tr><td><code>itiha run [--dry-run] [--exec-cmd cmd]</code></td><td>Autonomous DAG runner with worktrees, circuit breakers &amp; merge queue</td></tr>
+                <tr><td><code>itiha revert &lt;KEY&gt;-&lt;NNN&gt;</code></td><td>Revert the commit SHA recorded in <code>index.jsonl</code> for a task</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="phase-grid">
+            <div class="phase-card">
+              <div class="phase-num">PHASE 01</div>
+              <h4>Read Context</h4>
+              <p>Ingest <code>AGENTS.md</code>, recent <code>index.jsonl</code> runs, and relevant ADRs before editing.</p>
+            </div>
+            <div class="phase-card">
+              <div class="phase-num">PHASE 02</div>
+              <h4>Execute &amp; Verify</h4>
+              <p>Validate against one deterministic verification gate, strictly capped at 3 attempts.</p>
+            </div>
+            <div class="phase-card">
+              <div class="phase-num">PHASE 03</div>
+              <h4>Record Provenance</h4>
+              <p>Append summary telemetry, scrub transcripts, and create or supersede ADRs.</p>
+            </div>
+            <div class="phase-card">
+              <div class="phase-num">PHASE 04</div>
+              <h4>Halt &amp; Post-Mortem</h4>
+              <p>On the 3rd failure, quarantine the branch, write an RCA, mark blocked, and escalate.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Roadmap -->
+      <section class="section" id="roadmap">
+        <div class="container">
+          <div class="section-head">
+            <div class="eyebrow">Roadmap</div>
+            <h2>Zero infra first. Scale when teams ask.</h2>
+          </div>
+
+          <div class="roadmap-grid">
+            <div class="card">
+              <span class="pill pill-emerald" style="margin-bottom:0.8rem">Live · $0 / mo</span>
+              <h3>Phase 1: Open-Source CLI &amp; UI</h3>
+              <p>
+                <code>npx itiha</code>, native log ingestion, SQLite WAL + FTS5, MCP v2 server,
+                4-tier UI, multi-repo Global Pulse, and autonomous worktree runner.
+              </p>
+            </div>
+            <div class="card">
+              <span class="pill pill-amber" style="margin-bottom:0.8rem">Next · $0–$5 / mo</span>
+              <h3>Phase 2: E2EE Personal Sync</h3>
+              <p>
+                Opt-in end-to-end encrypted append-only sync merging <code>index.jsonl</code> by
+                <code>run_id</code> with compressed <code>.jsonl.zst</code> blobs on Cloudflare R2.
+              </p>
+            </div>
+            <div class="card">
+              <span class="pill pill-sky" style="margin-bottom:0.8rem">Planned · Team SaaS</span>
+              <h3>Phase 3: Governance &amp; PR Receipts</h3>
+              <p>
+                Multi-tenant RBAC, cross-developer search, retry/spend analytics, and a GitHub App
+                posting an <em>Agent Provenance Receipt</em> on every pull request.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom CTA -->
+      <section class="section">
+        <div class="container">
+          <div class="cta-box">
+            <h2>Give every agent session a memory.</h2>
+            <p>
+              Initialize <code>itiha</code> in under 10 seconds, browse the live dashboard demo,
+              and star the repo on GitHub to follow releases.
+            </p>
+            <div class="hero-ctas" style="margin-top:0">
+              <a href="./demo.html" class="btn btn-primary">Explore Live Demo</a>
+              <a
+                href="https://github.com/vivekfyi/itiha"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn star-btn"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path
+                    d="M12 .587l3.668 7.431 8.2 1.192-5.934 5.787 1.401 8.168L12 18.896l-7.335 4.269 1.401-8.168L.132 9.21l8.2-1.192z"
+                  />
+                </svg>
+                Star on GitHub
+                <span class="star-count" data-gh-stars>★</span>
+              </a>
+              <a
+                href="https://github.com/vivekfyi/akara-tamagui/pull/26"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn"
+              >
+                Dogfood PR Example
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div style="display:flex;align-items:center;gap:0.55rem">
+          <img src="./favicon.svg" alt="" width="20" height="20" style="border-radius:4px" />
+          <span><strong style="color:#edf0f6;font-family:var(--font-mono)">itiha</strong> · itiha.dev · MIT License</span>
+        </div>
+        <div class="footer-links">
+          <a href="./demo.html">Live Demo</a>
+          <a href="https://github.com/vivekfyi/itiha" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://www.npmjs.com/package/itiha" target="_blank" rel="noopener noreferrer">npm</a>
+          <a href="https://github.com/vivekfyi/itiha/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+          <a href="https://github.com/vivekfyi/itiha/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

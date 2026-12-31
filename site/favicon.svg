@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0B0D12"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" stroke="#232836" stroke-width="3"/>
+  <!-- Dual ledger leaves -->
+  <path d="M16 19C16 16.7909 17.7909 15 20 15H30.5V49H20C17.7909 49 16 47.2091 16 45V19Z" fill="#181D29" stroke="#3B455C" stroke-width="2"/>
+  <path d="M33.5 15H44C46.2091 15 48 16.7909 48 19V45C48 47.2091 46.2091 49 44 49H33.5V15Z" fill="#E5A03C" fill-opacity="0.18" stroke="#E5A03C" stroke-width="2"/>
+  <line x1="21" y1="24" x2="26.5" y2="24" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+  <line x1="21" y1="30" x2="26.5" y2="30" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+  <line x1="21" y1="36" x2="25" y2="36" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="40.75" cy="24.5" r="2.5" fill="#E5A03C"/>
+  <line x1="38" y1="32" x2="43.5" y2="32" stroke="#E5A03C" stroke-width="2" stroke-linecap="round"/>
+  <line x1="38" y1="38" x2="42" y2="38" stroke="#E5A03C" stroke-width="2" stroke-linecap="round"/>
+</svg>
