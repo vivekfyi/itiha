@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { StorageAdapter } from '../storage/adapter.js';
 import { withWriteLock } from '../storage/lock.js';
@@ -158,7 +158,23 @@ export function syncLedgerFromDisk(paths: ItihaPaths, db: StorageAdapter): SyncR
         report.postmortemsIndexed++;
       }
 
-      // 4. Board events
+      // 4. Board events (replay archived milestones first, then active log)
+      if (existsSync(paths.archiveDir)) {
+        const archiveFiles = readdirSync(paths.archiveDir)
+          .filter((f) => f.endsWith('.events.jsonl'))
+          .sort();
+        for (const af of archiveFiles) {
+          const archRes = readJsonl(join(paths.archiveDir, af), BoardEventSchema);
+          for (const e of archRes.errors) {
+            report.errors.push(`archive/${af}:${e.line}: ${e.message}`);
+          }
+          for (const ev of archRes.items) {
+            if (applyBoardEvent(db, ev)) {
+              report.boardEventsApplied++;
+            }
+          }
+        }
+      }
       const evRes = readJsonl(paths.eventsFile, BoardEventSchema);
       for (const e of evRes.errors) {
         report.errors.push(`tasks.events.jsonl:${e.line}: ${e.message}`);
@@ -194,6 +210,7 @@ export function validateBoardDag(
   }>,
   knownAdrIds: Set<string>,
   projectKey: string,
+  crossRepoKnownIds: Set<string> = new Set(),
 ): { valid: boolean; errors: string[]; warnings: string[] } {
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -209,7 +226,7 @@ export function validateBoardDag(
         if (!byId.has(dep)) {
           if (dep.startsWith(`${projectKey}-`)) {
             errors.push(`Missing dependency: ${id} depends on unknown task ${dep}`);
-          } else {
+          } else if (!crossRepoKnownIds.has(dep)) {
             warnings.push(`Cross-repo dependency: ${id} depends on ${dep} (verify in workspace registry)`);
           }
           continue;

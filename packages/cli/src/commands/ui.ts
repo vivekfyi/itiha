@@ -7,12 +7,15 @@ import {
   appendJsonl,
   applyBoardEvent,
   buildDashboardSnapshot,
+  buildGlobalPulse,
   exportSnapshotHtml,
   getItihaPaths,
   getSessionEvents,
   newEventId,
   openItihaDb,
+  readRunnerControl,
   searchAllFts,
+  setRunnerControl,
   syncLedgerFromDisk,
   writeStateSnapshot,
   type BoardEvent,
@@ -210,6 +213,30 @@ export async function startUiServer(opts: {
           writeStateSnapshot(paths, db);
           broadcast('update', { task_id: taskId });
           sendJson(res, 200, { ok: true, event: ev });
+          return;
+        }
+
+        if (pathname === '/api/pulse' && req.method === 'GET') {
+          sendJson(res, 200, buildGlobalPulse());
+          return;
+        }
+
+        if (pathname === '/api/runner/control' && req.method === 'GET') {
+          sendJson(res, 200, readRunnerControl(paths));
+          return;
+        }
+
+        if (pathname === '/api/runner/control' && req.method === 'POST') {
+          const body = await readBody(req);
+          const action = String(body.action ?? '') as 'pause' | 'resume' | 'cancel';
+          if (action !== 'pause' && action !== 'resume' && action !== 'cancel') {
+            sendJson(res, 400, { error: 'Expected action: pause | resume | cancel' });
+            return;
+          }
+          const taskId = typeof body.task_id === 'string' ? body.task_id : undefined;
+          const next = setRunnerControl(paths, action, taskId);
+          broadcast('update', { runner_control: next });
+          sendJson(res, 200, next);
           return;
         }
 

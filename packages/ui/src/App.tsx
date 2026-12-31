@@ -9,23 +9,32 @@ import {
   Coins,
   FileCode2,
   GitBranch,
+  Globe,
   LayoutGrid,
   List,
   Lock,
   MessageSquare,
+  Network,
+  Pause,
+  Play,
   Search,
   ShieldCheck,
   Sparkles,
+  Square,
   Terminal,
   User,
   X,
 } from 'lucide-react';
 import { detectDataClient } from './data/clients';
+import { DagView } from './components/DagView';
+import { PulseView } from './components/PulseView';
 import type {
   DashboardSnapshot,
   DecisionItem,
+  GlobalPulseData,
   PostmortemItem,
   RunItem,
+  RunnerControlData,
   SearchHit,
   SessionEventItem,
   TaskItem,
@@ -64,9 +73,11 @@ const COLUMNS: Array<{ key: TaskStatus; label: string }> = [
 export function App() {
   const client = useMemo(() => detectDataClient(), []);
   const [snapshot, setSnapshot] = useState<DashboardSnapshot | null>(null);
+  const [pulse, setPulse] = useState<GlobalPulseData | null>(null);
+  const [runnerCtrl, setRunnerCtrl] = useState<RunnerControlData | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<'board' | 'ledger' | 'vision'>('board');
-  const [boardView, setBoardView] = useState<'kanban' | 'list'>('kanban');
+  const [tab, setTab] = useState<'board' | 'ledger' | 'vision' | 'pulse'>('board');
+  const [boardView, setBoardView] = useState<'kanban' | 'list' | 'dag'>('kanban');
   const [ledgerSub, setLedgerSub] = useState<'runs' | 'adrs' | 'postmortems'>('runs');
 
   const [milestoneFilter, setMilestoneFilter] = useState<string>('all');
@@ -85,8 +96,14 @@ export function App() {
 
   const load = useCallback(async () => {
     try {
-      const data = await client.getSnapshot();
+      const [data, pulseData, ctrlData] = await Promise.all([
+        client.getSnapshot(),
+        client.getPulse(),
+        client.getRunnerControl(),
+      ]);
       setSnapshot(data);
+      setPulse(pulseData);
+      setRunnerCtrl(ctrlData);
       setError(null);
       if (selectedTask) {
         const refreshed = data.tasks.find((t) => t.task_id === selectedTask.task_id);
@@ -96,6 +113,11 @@ export function App() {
       setError((err as Error).message);
     }
   }, [client, selectedTask]);
+
+  const handleControl = async (action: 'pause' | 'resume' | 'cancel', taskId?: string) => {
+    const next = await client.controlRunner(action, taskId);
+    if (next) setRunnerCtrl(next);
+  };
 
   useEffect(() => {
     void load();
@@ -277,6 +299,7 @@ export function App() {
               { id: 'board', label: 'Board', icon: LayoutGrid },
               { id: 'ledger', label: 'Ledger', icon: Activity },
               { id: 'vision', label: 'Vision', icon: BookOpen },
+              { id: 'pulse', label: 'Pulse', icon: Globe },
             ] as const
           ).map(({ id, label, icon: Icon }) => (
             <button
@@ -329,6 +352,28 @@ export function App() {
           </span>{' '}
           tok · <span className="text-zinc-200 font-mono">${totals.cost_usd.toFixed(4)}</span>
         </div>
+        {client.canMutate && client.mode === 'live-http' && (
+          <div className="flex items-center gap-1.5 border-l border-[#232836] pl-4">
+            <span className="text-[10px] font-mono uppercase text-zinc-500">
+              runner:{runnerCtrl?.global ?? 'running'}
+            </span>
+            <button
+              onClick={() => void handleControl(runnerCtrl?.global === 'paused' ? 'resume' : 'pause')}
+              className="h-6 px-2 rounded border border-[#2a3142] bg-[#141822] hover:bg-[#1e2433] text-[10px] text-zinc-300 flex items-center gap-1"
+              title="Pause / Resume autonomous runner"
+            >
+              {runnerCtrl?.global === 'paused' ? <Play className="w-2.5 h-2.5 text-emerald-400" /> : <Pause className="w-2.5 h-2.5 text-amber-400" />}
+              {runnerCtrl?.global === 'paused' ? 'Resume' : 'Pause'}
+            </button>
+            <button
+              onClick={() => void handleControl('cancel')}
+              className="h-6 px-2 rounded border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-[10px] text-rose-300 flex items-center gap-1"
+              title="Cancel autonomous runner"
+            >
+              <Square className="w-2.5 h-2.5" /> Cancel
+            </button>
+          </div>
+        )}
         <div className="ml-auto flex items-center gap-1.5 text-[11px] text-zinc-500">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
           scrubbed locally
@@ -387,10 +432,18 @@ export function App() {
                 >
                   <List className="w-3.5 h-3.5" /> List
                 </button>
+                <button
+                  onClick={() => setBoardView('dag')}
+                  className={`px-2 py-1 rounded text-xs flex items-center gap-1 ${boardView === 'dag' ? 'bg-[#202636] text-white' : 'text-zinc-400'}`}
+                >
+                  <Network className="w-3.5 h-3.5" /> DAG
+                </button>
               </div>
             </div>
 
-            {boardView === 'kanban' ? (
+            {boardView === 'dag' ? (
+              <DagView tasks={filteredTasks} onSelect={setSelectedTask} />
+            ) : boardView === 'kanban' ? (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                 {COLUMNS.map((col) => {
                   const colTasks = filteredTasks.filter((t) => t.status === col.key);
@@ -694,6 +747,7 @@ export function App() {
             </div>
           </div>
         )}
+        {tab === 'pulse' && <PulseView pulse={pulse} />}
       </main>
 
       {/* Task Detail Drawer */}

@@ -10,3 +10,5 @@ dist/
 .itiha/exports/
 .itiha/logs/
 .itiha/.write.lock
+.itiha/runner-control.json
+.worktrees/

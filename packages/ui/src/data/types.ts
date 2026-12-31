@@ -161,6 +161,42 @@ export interface SearchHit {
   meta: Record<string, string | number | null>;
 }
 
+export interface GlobalPulseRepo {
+  project_key: string;
+  name: string;
+  path: string;
+  ok: boolean;
+  error?: string;
+  state: DashboardSnapshot['state'] | null;
+  recent_postmortems: PostmortemItem[];
+}
+
+export interface GlobalPulseData {
+  generated_at: string;
+  strategy: 'attach' | 'fanout';
+  repo_count: number;
+  totals: {
+    ready: number;
+    in_progress: number;
+    blocked: number;
+    done: number;
+    total_tasks: number;
+    total_runs: number;
+    total_postmortems: number;
+    duration_ms: number;
+    tokens_in: number;
+    tokens_out: number;
+    cost_usd: number;
+  };
+  repos: GlobalPulseRepo[];
+}
+
+export interface RunnerControlData {
+  global: 'running' | 'paused' | 'cancelled';
+  tasks: Record<string, 'running' | 'paused' | 'cancelled'>;
+  updated_at: string;
+}
+
 export interface DataClient {
   mode: 'live-http' | 'mcp-app' | 'snapshot';
   canMutate: boolean;
@@ -169,5 +205,8 @@ export interface DataClient {
   search(query: string): Promise<SearchHit[]>;
   updateTaskStatus(taskId: string, status: TaskStatus, reason?: string): Promise<void>;
   addNote(taskId: string, note: string): Promise<void>;
+  getPulse(): Promise<GlobalPulseData | null>;
+  getRunnerControl(): Promise<RunnerControlData | null>;
+  controlRunner(action: 'pause' | 'resume' | 'cancel', taskId?: string): Promise<RunnerControlData | null>;
   subscribe(onUpdate: () => void): () => void;
 }

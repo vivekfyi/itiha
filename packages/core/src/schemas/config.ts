@@ -27,6 +27,13 @@ export const ItihaConfigSchema = z.object({
     })
     .default({}),
   allowed_paths: z.array(z.string()).optional(),
+  branch_prefix: z.string().default('itiha'),
+  alerts: z
+    .object({
+      webhook_url: z.string().url().optional(),
+      desktop_notify: z.boolean().default(false),
+    })
+    .default({ desktop_notify: false }),
   scrubber: z
     .object({
       entropy_base64_threshold: z.number().default(4.5),

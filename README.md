@@ -16,6 +16,11 @@ npx itiha watch                # Watch native logs & .itiha/ continuously
 npx itiha doctor               # Verify Node, SQLite FTS5, log paths & scrubber self-test
 npx itiha mcp                  # Run @modelcontextprotocol/server v2 over stdio
 npx itiha ui                   # Launch local dashboard at http://127.0.0.1:4321
+npx itiha workspace add .      # Register repo in ~/.itiha/workspace.json for Global Pulse
+npx itiha workspace pulse      # Federated multi-repo summary (read-only SQLite ATTACH)
+npx itiha board compact        # Archive closed milestones into .itiha/board/archive/
+npx itiha run --dry-run        # Preview autonomous DAG execution plan (git worktrees)
+npx itiha revert <KEY>-<NNN>   # Revert commit SHA recorded in index.jsonl for a task
 ```
 
 ## Using the Dashboard When Running in the Cloud

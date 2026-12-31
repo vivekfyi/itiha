@@ -2,9 +2,16 @@ import { Command } from 'commander';
 import { runInit } from './commands/init.js';
 import { runDoctor } from './commands/doctor.js';
 import { runIngest, runWatch } from './commands/ingest.js';
-import { runBoardCreate, runBoardList, runBoardValidate } from './commands/board.js';
+import { runBoardCompact, runBoardCreate, runBoardList, runBoardValidate } from './commands/board.js';
 import { runMcpHttp, runMcpStdio } from './commands/mcp.js';
 import { runUiExport, startUiServer } from './commands/ui.js';
+import { runRevertCommand, runRunnerCommand } from './commands/runner.js';
+import {
+  runWorkspaceAdd,
+  runWorkspaceList,
+  runWorkspacePulse,
+  runWorkspaceRemove,
+} from './commands/workspace.js';
 
 const program = new Command();
 
@@ -184,6 +191,108 @@ program
     };
     process.on('SIGINT', stop);
     process.on('SIGTERM', stop);
+  });
+
+board
+  .command('compact')
+  .description('Archive closed milestones into .itiha/board/archive/ while preserving Git/SQLite history')
+  .option('-r, --repo <path>', 'Target repository root', process.cwd())
+  .option('-m, --milestone <name>', 'Compact a specific closed milestone')
+  .action((opts) => {
+    const rep = runBoardCompact({ repo: opts.repo, milestone: opts.milestone });
+    if (rep.archivedMilestones.length === 0) {
+      console.log('No closed milestones eligible for compaction.');
+      return;
+    }
+    console.log(
+      `Archived ${rep.archivedMilestones.join(', ')}: ${rep.archivedTasks} task(s), ${rep.archivedEvents} event(s) -> ${rep.archiveFiles.join(', ')} (${rep.remainingEvents} active event(s) remaining)`,
+    );
+  });
+
+const ws = program.command('workspace').description('Manage ~/.itiha/workspace.json multi-repo registry');
+
+ws.command('add [path]')
+  .description('Register a local repository in the global workspace registry')
+  .action((path) => {
+    const entry = runWorkspaceAdd(path ?? process.cwd());
+    console.log(`Registered ${entry.project_key} (${entry.name}) -> ${entry.path}`);
+  });
+
+ws.command('list')
+  .description('List registered repositories')
+  .action(() => {
+    const reg = runWorkspaceList();
+    if (reg.repos.length === 0) {
+      console.log('No repositories registered. Run `itiha workspace add <path>`.');
+      return;
+    }
+    for (const r of reg.repos) {
+      console.log(`${r.project_key}\t${r.name ?? '-'}\t${r.path}`);
+    }
+  });
+
+ws.command('remove <keyOrPath>')
+  .description('Unregister a repository by project key or path')
+  .action((keyOrPath) => {
+    const removed = runWorkspaceRemove(keyOrPath);
+    console.log(removed ? `Removed ${keyOrPath}` : `Not found: ${keyOrPath}`);
+  });
+
+ws.command('pulse')
+  .description('Show federated Global Pulse summary across registered repositories')
+  .action(() => {
+    const pulse = runWorkspacePulse();
+    console.log(
+      `Global Pulse (${pulse.repo_count} repo(s), strategy=${pulse.strategy}): ${pulse.totals.ready} ready | ${pulse.totals.in_progress} active | ${pulse.totals.blocked} blocked | ${pulse.totals.done} done | $${pulse.totals.cost_usd.toFixed(4)}`,
+    );
+    for (const r of pulse.repos) {
+      console.log(
+        r.ok && r.state
+          ? `  ${r.project_key} (${r.name}): ${r.state.counts.ready} ready, ${r.state.counts.blocked} blocked, ${r.state.counts.done} done`
+          : `  ${r.project_key} (${r.name}): ERROR ${r.error}`,
+      );
+    }
+  });
+
+program
+  .command('run')
+  .description('Autonomous DAG runner using isolated git worktrees, circuit breakers, and serial merge queue')
+  .option('-r, --repo <path>', 'Target repository root', process.cwd())
+  .option('--dry-run', 'Show execution plan without modifying branches or files')
+  .option('--exec-cmd <cmd>', 'Agent executor command invoked inside each task worktree')
+  .option('--max-tasks <n>', 'Maximum tasks to process in this run', (v) => Number.parseInt(v, 10))
+  .option('--max-cost <usd>', 'Override max project cost cap in USD', (v) => Number.parseFloat(v))
+  .option('--base-branch <branch>', 'Base branch to branch from and rebase onto')
+  .action(async (opts) => {
+    const rep = await runRunnerCommand({
+      repo: opts.repo,
+      dryRun: Boolean(opts.dryRun),
+      execCmd: opts.execCmd,
+      maxTasks: opts.maxTasks,
+      maxCostUsd: opts.maxCost,
+      baseBranch: opts.baseBranch,
+    });
+    if (opts.dryRun) {
+      console.log(`Dry run plan (${rep.dryRunPlan.length} ready task(s)):`);
+      for (const item of rep.dryRunPlan) {
+        console.log(`  - ${item.task_id}: ${item.title}${item.verify_cmd ? ` [${item.verify_cmd}]` : ''}`);
+      }
+      return;
+    }
+    console.log(
+      `Runner complete: ${rep.completed.length} merged, ${rep.blocked.length} blocked, ${rep.paused.length} paused, ${rep.waitingCheckpoints.length} awaiting checkpoint`,
+    );
+  });
+
+program
+  .command('revert <taskId>')
+  .description('Revert the commit SHA recorded in index.jsonl for a completed task')
+  .option('-r, --repo <path>', 'Target repository root', process.cwd())
+  .action((taskId, opts) => {
+    const res = runRevertCommand({ repo: opts.repo, taskId });
+    console.log(
+      `Reverted ${res.taskId}: ${res.revertedSha.slice(0, 7)} -> ${res.revertSha?.slice(0, 7)} (status reset to pending)`,
+    );
   });
 
 await program.parseAsync(process.argv);

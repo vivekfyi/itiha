@@ -3,6 +3,8 @@ import { resolve } from 'node:path';
 import {
   appendJsonl,
   applyBoardEvent,
+  collectCrossRepoDoneIds,
+  compactBoard,
   formatTaskId,
   getItihaPaths,
   getNextTaskSeq,
@@ -88,7 +90,19 @@ export function runBoardValidate(repoRoot = process.cwd()) {
     const cfg = loadConfig(paths.configFile);
     const tasks = listMaterializedTasks(db);
     const knownAdrs = new Set(listDecisions(db).map((d) => d.adr_id));
-    return validateBoardDag(tasks, knownAdrs, cfg.project_key);
+    const crossDone = collectCrossRepoDoneIds(undefined, paths.repoRoot);
+    return validateBoardDag(tasks, knownAdrs, cfg.project_key, crossDone);
+  } finally {
+    db.close();
+  }
+}
+
+export function runBoardCompact(opts: { repo?: string; milestone?: string } = {}) {
+  const paths = getItihaPaths(resolve(opts.repo ?? process.cwd()));
+  const db = openItihaDb(paths.dbFile);
+  try {
+    syncLedgerFromDisk(paths, db);
+    return compactBoard(paths, db, { milestone: opts.milestone });
   } finally {
     db.close();
   }

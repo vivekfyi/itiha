@@ -1,4 +1,12 @@
-import type { DashboardSnapshot, DataClient, SearchHit, SessionEventItem, TaskStatus } from './types';
+import type {
+  DashboardSnapshot,
+  DataClient,
+  GlobalPulseData,
+  RunnerControlData,
+  SearchHit,
+  SessionEventItem,
+  TaskStatus,
+} from './types';
 
 declare global {
   interface Window {
@@ -59,6 +67,25 @@ export function createHttpClient(): DataClient {
         body: JSON.stringify({ note }),
       });
       if (!res.ok) throw new Error(`Failed to add note (${res.status})`);
+    },
+    async getPulse(): Promise<GlobalPulseData | null> {
+      const res = await fetch('/api/pulse', { headers: authHeaders() });
+      if (!res.ok) return null;
+      return (await res.json()) as GlobalPulseData;
+    },
+    async getRunnerControl(): Promise<RunnerControlData | null> {
+      const res = await fetch('/api/runner/control', { headers: authHeaders() });
+      if (!res.ok) return null;
+      return (await res.json()) as RunnerControlData;
+    },
+    async controlRunner(action: 'pause' | 'resume' | 'cancel', taskId?: string): Promise<RunnerControlData | null> {
+      const res = await fetch('/api/runner/control', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ action, task_id: taskId }),
+      });
+      if (!res.ok) return null;
+      return (await res.json()) as RunnerControlData;
     },
     subscribe(onUpdate: () => void): () => void {
       const tok = getUrlToken();
@@ -128,6 +155,15 @@ export function createSnapshotClient(snapshot: DashboardSnapshot): DataClient {
     },
     async addNote(): Promise<void> {
       throw new Error('Snapshot export is read-only.');
+    },
+    async getPulse(): Promise<GlobalPulseData | null> {
+      return null;
+    },
+    async getRunnerControl(): Promise<RunnerControlData | null> {
+      return null;
+    },
+    async controlRunner(): Promise<RunnerControlData | null> {
+      return null;
     },
     subscribe(): () => void {
       return () => {};
@@ -235,6 +271,15 @@ export function createMcpAppClient(): DataClient {
     async addNote(taskId: string, note: string): Promise<void> {
       await callTool('add_task_note', { task_id: taskId, note });
       latestSnapshot = null;
+    },
+    async getPulse(): Promise<GlobalPulseData | null> {
+      return null;
+    },
+    async getRunnerControl(): Promise<RunnerControlData | null> {
+      return null;
+    },
+    async controlRunner(): Promise<RunnerControlData | null> {
+      return null;
     },
     subscribe(onUpdate: () => void): () => void {
       listeners.add(onUpdate);
