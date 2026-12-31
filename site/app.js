@@ -98,7 +98,7 @@ open_dashboard({ "tab": "board" })
   snapshot: {
     pill: 'Tier 3 · Portable Artifact',
     title: 'Self-Contained HTML Snapshot Export',
-    desc: 'Exports a single offline HTML file embedding CSS, JS, and a secret-scrubbed read-only JSON snapshot. Passes an egress secret assertion before writing a single byte.',
+    desc: 'Save a read-only copy of the dashboard as one HTML file. Open it offline to review project history without running a server.',
     cmd: 'npx -y itiha ui --export .itiha/exports/dashboard.html',
     note: 'Attach as a GitHub Actions PR artifact, open in remote-agent preview panes, or host statically — zero Node install required to view.',
   },

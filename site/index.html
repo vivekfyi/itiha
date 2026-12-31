@@ -3,23 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>itiha — Local-First AI Coding Ledger, MCP Server &amp; Cloud UI</title>
+    <title>itiha — Project memory for AI coding agents</title>
     <meta
       name="description"
-      content="itiha (Itihāsa — 'thus it happened') is a zero-infrastructure npx CLI maintaining a dual ledger of AI coding runs, secret-scrubbed transcripts, ADRs, post-mortems, and an autonomous project board across Claude Code, Codex, and Cursor."
+      content="Keep decisions, failed attempts, and test results in Git. Pick up where you left off across Claude Code, Codex, and Cursor."
     />
-    <meta property="og:title" content="itiha — Local-First AI Coding Ledger &amp; MCP Server" />
+    <meta property="og:title" content="itiha — Project memory for AI coding agents" />
     <meta
       property="og:description"
-      content="Secret-scrubbed provenance, SQLite FTS5 search, MCP v2 tooling, and a 4-tier cloud-compatible dashboard in one npx package."
+      content="Keep decisions, failed attempts, and test results in Git. Pick up where you left off across Claude Code, Codex, and Cursor."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://itiha.dev" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="itiha — Local-First AI Coding Ledger" />
+    <meta name="twitter:title" content="itiha — Project memory for AI coding agents" />
     <meta
       name="twitter:description"
-      content="Dual-ledger provenance, mandatory secret scrubbing, MCP v2 server, and cloud-agent dashboard across Claude Code, Codex &amp; Cursor."
+      content="Keep decisions, failed attempts, and test results in Git. Pick up where you left off across Claude Code, Codex, and Cursor."
     />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -90,14 +90,13 @@
           </a>
 
           <h1>
-            The local ledger behind every <em>agentic</em> commit.
+            Switch agents. Keep your <em>project memory.</em>
           </h1>
 
           <p class="hero-subtitle">
-            From Sanskrit <strong>Itihāsa</strong> (<em>“thus it happened”</em>). Track AI coding runs,
-            secret-scrubbed transcripts, Architecture Decision Records, post-mortems, and an autonomous
-            project board across <strong>Claude Code</strong>, <strong>OpenAI Codex</strong>, and
-            <strong>Cursor</strong> — from a single <code>npx</code> binary.
+            Start in <strong>Claude Code</strong>, then pick up in <strong>Codex</strong> or
+            <strong>Cursor</strong>. itiha keeps a searchable history of what you tried, what failed,
+            and why you chose a solution. It lives in your Git repo and runs locally.
           </p>
 
           <div class="cmd-bar" id="get-started">
@@ -142,7 +141,6 @@
             <span>SQLite WAL + FTS5</span>
             <span>MCP SDK v2</span>
             <span>Zero Cloud Lock-In</span>
-            <span>Mandatory Secret Scrubbing</span>
           </div>
 
           <!-- Interactive Mini Preview -->
@@ -152,9 +150,8 @@
               <div class="showcase-tabs" role="tablist">
                 <button class="showcase-tab active" data-target="board" role="tab">Board</button>
                 <button class="showcase-tab" data-target="ledger" role="tab">Ledger</button>
-                <button class="showcase-tab" data-target="scrub" role="tab">Secret Scrubber</button>
               </div>
-              <span class="pill pill-emerald">scrubbed locally</span>
+              <span class="pill pill-emerald">local preview</span>
             </div>
 
             <div class="showcase-body">
@@ -230,18 +227,6 @@
                   <code style="color:#94a3b8;font-size:0.75rem">human review</code>
                 </div>
               </div>
-
-              <div data-panel="scrub" class="hidden">
-                <div class="code-block">
-                  <pre><code><span style="color:#64748b"># Native agent transcript line (in memory — NEVER written raw)</span>
-DATABASE_URL=postgres://admin:<span style="color:#fb7185">SuperSecretPass99</span>@db.internal:5432/app
-Authorization: Bearer <span style="color:#fb7185">sk-ant-api03-Zx9Yv8Wu7Ts6Rq5Po4...</span>
-
-<span style="color:#64748b"># Stored in .itiha/sessions/*.jsonl, SQLite FTS5 &amp; HTML exports</span>
-DATABASE_URL=postgres://admin:<span style="color:#34d399">[REDACTED:URI_PASSWORD:9a4f1b2c]</span>@db.internal:5432/app
-Authorization: Bearer <span style="color:#34d399">[REDACTED:ANTHROPIC_KEY:4e82c10d]</span></code></pre>
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -252,11 +237,10 @@ Authorization: Bearer <span style="color:#34d399">[REDACTED:ANTHROPIC_KEY:4e82c1
         <div class="container">
           <div class="section-head">
             <div class="eyebrow">Architecture</div>
-            <h2>Two complementary ledgers, side by side.</h2>
+            <h2>See what changed and why.</h2>
             <p>
-              Git stores what your software looks like today. <code>.itiha/</code> preserves the
-              history, rationale, verification attempts, and failure modes behind how it got there —
-              with zero binary merge conflicts.
+              Git shows the changes in each commit. The <code>.itiha/</code> directory keeps
+              the conversations, decisions, and test results behind them alongside your code.
             </p>
           </div>
 
@@ -268,8 +252,7 @@ Authorization: Bearer <span style="color:#34d399">[REDACTED:ANTHROPIC_KEY:4e82c1
 ├── src/                  <span class="muted"># current software state</span>
 ├── tests/                <span class="muted"># deterministic verification</span>
 ├── AGENTS.md             <span class="muted"># behavioral contract &amp; 3-attempt cap</span>
-├── .mcp.json             <span class="muted"># exposes `itiha mcp` to agents</span>
-└── .gitleaks.toml        <span class="muted"># defense-in-depth secret scan</span></code></pre>
+└── .mcp.json             <span class="muted"># exposes `itiha mcp` to agents</span></code></pre>
             </div>
 
             <div class="ledger-box accent">
@@ -277,7 +260,7 @@ Authorization: Bearer <span style="color:#34d399">[REDACTED:ANTHROPIC_KEY:4e82c1
               <p>Append-only JSONL + Markdown committed to Git; SQLite rebuilt on demand.</p>
               <pre class="tree"><code>.itiha/
 ├── index.jsonl           <span class="hi"># append-only run log &amp; telemetry</span>
-├── sessions/*.jsonl      <span class="ok"># secret-scrubbed transcripts</span>
+├── sessions/*.jsonl      <span class="ok"># session transcripts</span>
 ├── decisions/0001-*.md   <span class="muted"># ADRs w/ supersedes links</span>
 ├── postmortems/*.md      <span class="muted"># auto-generated on 3rd failure</span>
 ├── board/
@@ -295,10 +278,10 @@ Authorization: Bearer <span style="color:#34d399">[REDACTED:ANTHROPIC_KEY:4e82c1
         <div class="container">
           <div class="section-head">
             <div class="eyebrow">Capabilities</div>
-            <h2>Built for multi-agent engineering workflows.</h2>
+            <h2>Start the next session with context.</h2>
             <p>
-              Everything runs locally inside one standalone <code>npx</code> package with zero cloud
-              burn and strict security defaults.
+              Search past work, share decisions across tools, and track open tasks from one
+              local <code>npx</code> package.
             </p>
           </div>
 
@@ -306,13 +289,13 @@ Authorization: Bearer <span style="color:#34d399">[REDACTED:ANTHROPIC_KEY:4e82c1
             <article class="card">
               <div class="card-icon" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2" />
                 </svg>
               </div>
-              <h3>Mandatory Secret Scrubber</h3>
+              <h3>Decision history</h3>
               <p>
-                Tier-1 regex rules plus Shannon entropy detection redact API keys, JWTs, PEM keys,
-                URI passwords, and <code>.env</code> secrets in memory before persistence or export.
+                Read past decisions and post-mortems before retrying a fix. See which approaches
+                fell short and what finally passed verification.
               </p>
             </article>
 
@@ -532,11 +515,11 @@ Authorization: Bearer <span style="color:#34d399">[REDACTED:ANTHROPIC_KEY:4e82c1
               </thead>
               <tbody>
                 <tr><td><code>itiha init [--key KEY]</code></td><td>Scaffold <code>.itiha/</code>, <code>AGENTS.md</code>, <code>vision.md</code>, <code>.gitleaks.toml</code> &amp; <code>.gitignore</code></td></tr>
-                <tr><td><code>itiha doctor</code></td><td>Check Node runtime, SQLite FTS5, log paths, <code>gitleaks</code> &amp; scrubber self-test</td></tr>
-                <tr><td><code>itiha ingest [--force-all]</code></td><td>Backfill Claude Code, Codex &amp; Cursor logs with mandatory secret scrubbing</td></tr>
+                <tr><td><code>itiha doctor</code></td><td>Check Node runtime, SQLite FTS5, log paths, <code>gitleaks</code></td></tr>
+                <tr><td><code>itiha ingest [--force-all]</code></td><td>Backfill Claude Code, Codex &amp; Cursor logs</td></tr>
                 <tr><td><code>itiha watch</code></td><td>Continuous debounced watcher across <code>.itiha/</code> and native agent directories</td></tr>
                 <tr><td><code>itiha mcp [--transport http]</code></td><td>Serve MCP v2 over <code>stdio</code> (zero stdout noise) or token-gated Streamable HTTP</td></tr>
-                <tr><td><code>itiha ui [--export file.html]</code></td><td>Launch local dashboard or emit a scrubbed single-file HTML snapshot</td></tr>
+                <tr><td><code>itiha ui [--export file.html]</code></td><td>Launch local dashboard or emit a read-only single-file HTML snapshot</td></tr>
                 <tr><td><code>itiha board list|create|validate|compact</code></td><td>Manage tasks, check DAG cycles &amp; archive closed milestones</td></tr>
                 <tr><td><code>itiha workspace add|list|remove|pulse</code></td><td>Federate multiple repos in <code>~/.itiha/workspace.json</code></td></tr>
                 <tr><td><code>itiha run [--dry-run] [--exec-cmd cmd]</code></td><td>Autonomous DAG runner with worktrees, circuit breakers &amp; merge queue</td></tr>
@@ -559,7 +542,7 @@ Authorization: Bearer <span style="color:#34d399">[REDACTED:ANTHROPIC_KEY:4e82c1
             <div class="phase-card">
               <div class="phase-num">PHASE 03</div>
               <h4>Record Provenance</h4>
-              <p>Append summary telemetry, scrub transcripts, and create or supersede ADRs.</p>
+              <p>Record the outcome, save the transcript, and update decision records.</p>
             </div>
             <div class="phase-card">
               <div class="phase-num">PHASE 04</div>
@@ -603,6 +586,20 @@ Authorization: Bearer <span style="color:#34d399">[REDACTED:ANTHROPIC_KEY:4e82c1
                 posting an <em>Agent Provenance Receipt</em> on every pull request.
               </p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="privacy">
+        <div class="container">
+          <div class="section-head">
+            <div class="eyebrow">Security &amp; Privacy</div>
+            <h2>What should I check before committing transcripts?</h2>
+            <p>
+              itiha redacts detected secrets such as API keys and passwords before saving imported
+              sessions. Review the files in <code>.itiha/</code> for missed credentials, personal
+              data, and confidential content before you commit or share them.
+            </p>
           </div>
         </div>
       </section>
