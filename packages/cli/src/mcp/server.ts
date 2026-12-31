@@ -8,6 +8,8 @@ import {
   applyBoardEvent,
   assertNoSecrets,
   buildDashboardSnapshot,
+  dashboardMarkdown,
+  portableSnapshot,
   computeProjectState,
   formatTaskId,
   getItihaPaths,
@@ -490,7 +492,7 @@ export function createItihaMcpServer(repoRoot: string): {
       const snapshot = buildDashboardSnapshot(paths, db, { includeSessions: include_sessions });
       assertNoSecrets(JSON.stringify(snapshot));
       return {
-        content: [{ type: 'text', text: formatMarkdownDashboardSummary(snapshot.state) }],
+        content: [{ type: 'text', text: dashboardMarkdown(portableSnapshot(snapshot, loadConfig(paths.configFile))) }],
         structuredContent: { snapshot },
       };
     },
@@ -516,7 +518,7 @@ export function createItihaMcpServer(repoRoot: string): {
       const snapshot = buildDashboardSnapshot(paths, db, { includeSessions: 'recent' });
       assertNoSecrets(JSON.stringify(snapshot));
       return {
-        content: [{ type: 'text', text: formatMarkdownDashboardSummary(snapshot.state) }],
+        content: [{ type: 'text', text: dashboardMarkdown(portableSnapshot(snapshot, loadConfig(paths.configFile))) }],
         structuredContent: { tab, snapshot },
       };
     },

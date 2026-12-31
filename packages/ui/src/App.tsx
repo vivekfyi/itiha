@@ -202,21 +202,21 @@ export function App() {
   return (
     <div className="min-h-screen flex flex-col bg-[#0b0d12] text-[#e6eaf2]">
       {/* Top Bar */}
-      <header className="sticky top-0 z-20 border-b border-[#232836] bg-[#0b0d12]/90 backdrop-blur px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
+      <header className="sticky top-0 z-20 border-b border-[#232836] bg-[#0b0d12]/90 backdrop-blur px-4 sm:px-6 py-2 lg:h-14 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 lg:gap-4">
+        <div className="flex items-center gap-2 lg:gap-3 min-w-0 w-full lg:w-auto">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#e5a03c] shadow-[0_0_12px_rgba(229,160,60,0.6)]" />
             <span className="font-mono font-bold tracking-tight text-base">itiha</span>
           </div>
           <span className="hidden sm:inline text-zinc-600">/</span>
-          <span className="hidden sm:inline text-sm font-medium text-zinc-300 truncate">
+          <span className="text-sm font-medium text-zinc-300 truncate">
             {snapshot.state.project_name}
           </span>
           <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#181c26] border border-[#2a3142] text-zinc-300">
             {snapshot.state.project_key}
           </span>
           <span
-            className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded border ${
+            className={`shrink-0 text-[10px] font-mono uppercase px-1.5 py-0.5 rounded border ${
               client.mode === 'live-http'
                 ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
                 : client.mode === 'mcp-app'
@@ -228,12 +228,12 @@ export function App() {
               ? 'Live'
               : client.mode === 'mcp-app'
                 ? 'MCP App'
-                : 'Read-Only Snapshot'}
+                : <><span className="hidden sm:inline">Read-Only </span>Snapshot</>}
           </span>
         </div>
 
         {/* Search */}
-        <div className="relative flex-1 max-w-sm">
+        <div className="relative min-w-0 flex-1 max-w-sm">
           <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             value={searchQuery}
@@ -293,7 +293,7 @@ export function App() {
         </div>
 
         {/* Tabs */}
-        <nav className="flex items-center gap-1 bg-[#12151d] border border-[#232836] p-0.5 rounded-lg">
+        <nav className="shrink-0 flex items-center gap-1 bg-[#12151d] border border-[#232836] p-0.5 rounded-lg">
           {(
             [
               { id: 'board', label: 'Board', icon: LayoutGrid },
@@ -304,6 +304,8 @@ export function App() {
           ).map(({ id, label, icon: Icon }) => (
             <button
               key={id}
+              aria-label={label}
+              aria-pressed={tab === id}
               onClick={() => setTab(id)}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition ${
                 tab === id

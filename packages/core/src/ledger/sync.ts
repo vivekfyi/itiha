@@ -1,3 +1,5 @@
+import { buildDashboardSnapshot } from '../snapshot/builder.js';
+import { portableSnapshot, refreshPortableFiles } from '../snapshot/portable.js';
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { StorageAdapter } from '../storage/adapter.js';
@@ -18,7 +20,7 @@ export interface SyncReport {
 }
 
 /** Rebuild/synchronize SQLite index from committed JSONL & Markdown source of truth. */
-export function syncLedgerFromDisk(paths: ItihaPaths, db: StorageAdapter): SyncReport {
+export function syncLedgerFromDisk(paths: ItihaPaths, db: StorageAdapter, persistState = true): SyncReport {
   return withWriteLock(paths.lockFile, () => {
     const report: SyncReport = {
       runsIndexed: 0,
@@ -50,6 +52,9 @@ export function syncLedgerFromDisk(paths: ItihaPaths, db: StorageAdapter): SyncR
           error_class = excluded.error_class,
           attempt = excluded.attempt,
           summary = excluded.summary,
+          verify_cmd = excluded.verify_cmd,
+          verify_exit_code = excluded.verify_exit_code,
+          commit_sha = excluded.commit_sha,
           session_path = COALESCE(excluded.session_path, runs.session_path),
           postmortem_path = COALESCE(excluded.postmortem_path, runs.postmortem_path),
           tokens_in = excluded.tokens_in,
@@ -187,7 +192,7 @@ export function syncLedgerFromDisk(paths: ItihaPaths, db: StorageAdapter): SyncR
     });
 
     runTx();
-    writeStateSnapshot(paths, db);
+    if (persistState && !report.errors.length) writeStateSnapshot(paths, db);
     return report;
   });
 }
@@ -198,6 +203,10 @@ export function writeStateSnapshot(paths: ItihaPaths, db: StorageAdapter): void 
   const state = computeProjectState(db, vision.project_key, vision.name);
   mkdirSync(paths.boardDir, { recursive: true });
   writeFileSync(paths.stateFile, JSON.stringify(state, null, 2), 'utf8');
+  if (['dashboard.md', 'snapshot.json'].some(name => existsSync(join(paths.ledgerDir, name)))) {
+    const snapshot = buildDashboardSnapshot(paths, db, { includeSessions: 'none' });
+    refreshPortableFiles(paths, portableSnapshot(snapshot, cfg));
+  }
 }
 
 /** Validate board DAG for circular dependencies and missing acceptance criteria. */

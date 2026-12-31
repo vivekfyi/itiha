@@ -1,4 +1,6 @@
-import { Command } from 'commander';
+import { dashboard } from './commands/dashboard.js';
+import { recordCommand, recordRun } from './commands/record.js';
+import { Command, Option } from 'commander';
 import { runInit } from './commands/init.js';
 import { runDoctor } from './commands/doctor.js';
 import { runIngest, runWatch } from './commands/ingest.js';
@@ -27,6 +29,7 @@ program
   .option('-k, --key <key>', 'Project key prefix for task IDs (e.g., ITH, APP)')
   .option('-n, --name <name>', 'Project display name')
   .option('--verify-cmd <cmd>', 'Deterministic verification command')
+  .addOption(new Option('--agents <mode>', 'Merge agent instructions and MCP settings').choices(['auto']))
   .option('--force', 'Overwrite existing starter templates')
   .action((opts) => {
     const res = runInit(opts);
@@ -159,6 +162,17 @@ program
   });
 
 program
+  .command('dashboard')
+  .description('Show portable project history without a server')
+  .option('-r, --repo <path>', 'Target repository root', process.cwd())
+  .addOption(new Option('--format <format>').choices(['auto', 'markdown', 'json', 'html', 'png']).default('auto'))
+  .option('-o, --output <file>', 'Write to a file, inferring format from its extension')
+  .option('--sync', 'Refresh Git-friendly dashboard.md and snapshot.json')
+  .addOption(new Option('--commit', 'Refresh and commit just the two generated summaries').conflicts('check'))
+  .addOption(new Option('--check', 'Fail if the checked-in summaries are stale').conflicts(['sync', 'output']))
+  .action(dashboard);
+
+program
   .command('ui')
   .description('Serve the local React provenance dashboard or export a cloud-safe HTML snapshot')
   .option('-r, --repo <path>', 'Target repository root', process.cwd())
@@ -254,7 +268,7 @@ ws.command('pulse')
     }
   });
 
-program
+const run = program
   .command('run')
   .description('Autonomous DAG runner using isolated git worktrees, circuit breakers, and serial merge queue')
   .option('-r, --repo <path>', 'Target repository root', process.cwd())
@@ -283,6 +297,30 @@ program
       `Runner complete: ${rep.completed.length} merged, ${rep.blocked.length} blocked, ${rep.paused.length} paused, ${rep.waitingCheckpoints.length} awaiting checkpoint`,
     );
   });
+
+for (const action of ['start', 'exec'] as const) {
+  const cmd = run.command(action)
+    .description(action === 'start' ? 'Begin recording an assigned task' : 'Record a verification command and its exit status')
+    .requiredOption('--task <id>', 'Assigned task ID')
+    .addOption(new Option('--agent <agent>').choices(['claude-code', 'codex', 'cursor', 'custom']));
+  if (action === 'exec') {
+    cmd.argument('<argv...>').option('--summary <text>').action((argv, opts) => {
+      process.exitCode = recordCommand({ ...opts, repo: run.opts().repo }, argv);
+    });
+  } else {
+    cmd.action(opts => { console.log(recordRun('start', { ...opts, repo: run.opts().repo }).run_id); });
+  }
+}
+
+run.command('finish')
+  .description('Record the outcome of one open run without closing its task')
+  .option('--id <id>', 'Run ID (required when more than one is open)')
+  .addOption(new Option('--status <status>').choices(['passed', 'failed', 'halted']).makeOptionMandatory())
+  .option('--exit-code <number>', 'Actual verification exit code', Number)
+  .option('--verify-cmd <name>', 'Verification command label')
+  .option('--commit <sha>', 'Associated commit SHA')
+  .option('--summary <text>', 'What changed')
+  .action(opts => { console.log(recordRun('finish', { ...opts, repo: run.opts().repo }).run_id); });
 
 program
   .command('revert <taskId>')

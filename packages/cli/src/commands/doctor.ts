@@ -1,3 +1,5 @@
+import { inspectAgents } from './agents.js';
+import { readDashboard } from './dashboard.js';
 import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { homedir } from 'node:os';
@@ -85,6 +87,32 @@ export function runDoctor(repoRoot = process.cwd()): { ok: boolean; checks: Doct
     ok: scrub.passed,
     detail: scrub.details.join('; '),
   });
+
+  if (existsSync(paths.configFile)) {
+    const { missing, errors } = inspectAgents(paths.repoRoot);
+    checks.push({ name: 'Agent configuration', ok: errors.length === 0,
+      detail: errors.length ? 'Check syntax or symlinks in ' + errors.join(', ') :
+        missing.length ? 'Optional: itiha init --agents auto for ' + missing.join(', ') : 'present' });
+    try {
+      const { data, changed } = readDashboard(repoRoot, 'check');
+      checks.push({ name: 'Portable dashboard', ok: !changed.length,
+        detail: changed.length ? 'Missing or stale. Run itiha dashboard --sync' : 'current' });
+      let recent = false;
+      if (!data.counts.total_runs) {
+        try {
+          recent = !!execFileSync('git', ['log', '-1', '--since=30 days ago', '--format=%H'],
+            { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+        } catch { /* A new project may have no Git history. */ }
+      }
+      const missingResults = data.runs.filter(r => r.status !== 'running' && r.verify_exit_code == null);
+      checks.push({ name: 'Run coverage', ok: true, detail: recent
+        ? 'Warning: recent commits but no recorded runs'
+        : missingResults.length ? 'Warning: ' + missingResults.length + ' recent runs lack verification results'
+        : data.counts.total_runs + ' recorded runs' });
+    } catch (err) {
+      checks.push({ name: 'Portable dashboard', ok: false, detail: (err as Error).message });
+    }
+  }
 
   return {
     ok: checks.every((c) => c.ok),

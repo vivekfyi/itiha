@@ -1,3 +1,5 @@
+import { inspectAgents } from './agents.js';
+import { readDashboard } from './dashboard.js';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -61,6 +63,7 @@ export interface InitOptions {
   name?: string;
   verifyCmd?: string;
   force?: boolean;
+  agents?: 'auto';
 }
 
 export function runInit(opts: InitOptions = {}): { ledgerDir: string; created: string[] } {
@@ -70,6 +73,7 @@ export function runInit(opts: InitOptions = {}): { ledgerDir: string; created: s
   const projectName = opts.name ?? basename(repoRoot);
   const verifyCmd = opts.verifyCmd ?? detectVerifyCmd(repoRoot);
   const created: string[] = [];
+  if (opts.agents && opts.force) throw new Error('Use --agents auto without --force to preserve existing files.');
 
   for (const dir of [
     paths.ledgerDir,
@@ -144,5 +148,8 @@ export function runInit(opts: InitOptions = {}): { ledgerDir: string; created: s
     db.close();
   }
 
-  return { ledgerDir: paths.ledgerDir, created };
+  if (opts.agents === 'auto') created.push(...inspectAgents(repoRoot, true).missing);
+  created.push(...readDashboard(repoRoot, 'sync').changed);
+
+  return { ledgerDir: paths.ledgerDir, created: [...new Set(created)] };
 }

@@ -10,6 +10,9 @@ import {
   buildGlobalPulse,
   exportSnapshotHtml,
   getItihaPaths,
+  loadConfig,
+  scrubOptions,
+  scrubValue,
   getSessionEvents,
   newEventId,
   openItihaDb,
@@ -56,9 +59,10 @@ export function runUiExport(opts: {
   includeSessions?: SessionIncludeMode;
 }): { path: string; bytes: number } {
   const paths = getItihaPaths(resolve(opts.repoRoot));
-  const db = openItihaDb(paths.dbFile);
+  const db = openItihaDb(':memory:');
   try {
-    syncLedgerFromDisk(paths, db);
+    const report = syncLedgerFromDisk(paths, db, false);
+    if (report.errors.length) throw new Error('Fix invalid ledger records before export.');
     const snapshot = buildDashboardSnapshot(paths, db, {
       includeSessions: opts.includeSessions ?? 'recent',
     });
@@ -69,7 +73,9 @@ export function runUiExport(opts: {
       throw new Error('UI bundle not found. Run `pnpm build:ui` first.');
     }
     const template = readFileSync(templatePath, 'utf8');
-    return exportSnapshotHtml(resolve(opts.outPath), template, snapshot);
+    const config = loadConfig(paths.configFile);
+    const clean = scrubValue(snapshot, scrubOptions(config)).value;
+    return exportSnapshotHtml(resolve(opts.outPath), template, clean, config);
   } finally {
     db.close();
   }

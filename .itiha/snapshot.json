@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "project_key": "ITH",
+  "project_name": "itiha",
+  "counts": {
+    "pending": 1,
+    "in_progress": 0,
+    "blocked": 0,
+    "done": 5,
+    "cancelled": 0,
+    "ready": 0,
+    "total_tasks": 6,
+    "total_runs": 5,
+    "total_decisions": 2,
+    "total_postmortems": 0
+  },
+  "totals": {
+    "duration_ms": 1469171,
+    "tokens_in": 24500,
+    "tokens_out": 11200,
+    "tokens_cached": 8000,
+    "cost_usd": 0.21
+  },
+  "goals": [
+    "Ship reliable, well-documented increments with full provenance"
+  ],
+  "tasks": [
+    {
+      "task_id": "ITH-001",
+      "title": "Scaffold monorepo & Zod schemas",
+      "status": "done",
+      "owner": "agent",
+      "depends_on": [],
+      "is_ready": false
+    },
+    {
+      "task_id": "ITH-002",
+      "title": "Mandatory secret scrubber & SQLite FTS5",
+      "status": "done",
+      "owner": "agent",
+      "depends_on": [
+        "ITH-001"
+      ],
+      "is_ready": false
+    },
+    {
+      "task_id": "ITH-003",
+      "title": "MCP v2 stdio & HTTP server",
+      "status": "done",
+      "owner": "agent",
+      "depends_on": [
+        "ITH-002"
+      ],
+      "is_ready": false
+    },
+    {
+      "task_id": "ITH-004",
+      "title": "4-tier cloud-compatible dashboard UI",
+      "status": "done",
+      "owner": "agent",
+      "depends_on": [
+        "ITH-003"
+      ],
+      "is_ready": false
+    },
+    {
+      "task_id": "ITH-005",
+      "title": "Dogfood M1-M3 on real repo & npm publish",
+      "status": "pending",
+      "owner": "human",
+      "depends_on": [
+        "ITH-004"
+      ],
+      "is_ready": false
+    },
+    {
+      "task_id": "ITH-006",
+      "title": "M4: Autonomous runner, multi-repo Pulse, DAG view & reliability",
+      "status": "done",
+      "owner": "agent",
+      "depends_on": [
+        "ITH-004"
+      ],
+      "is_ready": false
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "run_20261231_PORTABLE",
+      "task_id": null,
+      "agent": "codex",
+      "status": "passed",
+      "summary": "Added portable dashboard exports and readable HTML fallback, agent setup, tracked run lifecycle, health checks and CI freshness validation. Build, typecheck and 27 tests passed. Tested Akara with and without scripts at four viewport widths and verified a clean tarball installation.",
+      "ts_end": "2026-12-31T12:49:30.171992+00:00",
+      "commit_sha": null,
+      "verify_exit_code": 0
+    },
+    {
+      "run_id": "run_20261231_SITE_VISIBILITY",
+      "task_id": null,
+      "agent": "codex",
+      "status": "passed",
+      "summary": "Restored the original hero heading and emphasized project-wide visibility in the subtitle, metadata and supporting headings.",
+      "ts_end": "2026-12-31T12:31:20Z",
+      "commit_sha": null,
+      "verify_exit_code": null
+    },
+    {
+      "run_id": "run_20261231_SITE_MEMORY",
+      "task_id": null,
+      "agent": "codex",
+      "status": "passed",
+      "summary": "Reframed the homepage and social previews around cross-agent project memory. Moved redaction guidance to the privacy FAQ. Static HTML structure, internal links, tab pairing and JavaScript syntax passed. Full pnpm gate unavailable in the site-only workspace. Verified both preview tabs live. Versioned CSS and JS URLs after observing stale layout styles.",
+      "ts_end": "2026-12-31T12:28:49Z",
+      "commit_sha": null,
+      "verify_exit_code": 0
+    },
+    {
+      "run_id": "run_01ITH_M4_BUILD",
+      "task_id": "ITH-006",
+      "agent": "custom",
+      "status": "passed",
+      "summary": "Implemented Milestone 4: workspace registry & Global Pulse ATTACH federation, DAG view, board compact, autonomous git worktree runner, serial merge queue, quarantine branch, revert, error classifier, scope/budget guards, HITL Pause/Resume/Cancel, and alerts (19/19 tests passing).",
+      "ts_end": "2026-12-31T08:58:40.277Z",
+      "commit_sha": null,
+      "verify_exit_code": 0
+    },
+    {
+      "run_id": "run_01ITH_M1M3_BUILD",
+      "task_id": "ITH-001",
+      "agent": "custom",
+      "status": "passed",
+      "summary": "Built @itiha/core, @itiha/ui (SPA + singlefile mcp-app.html), and itiha CLI/MCP v2 server with 14/14 passing tests.",
+      "ts_end": "2026-12-31T08:47:02.425Z",
+      "commit_sha": null,
+      "verify_exit_code": 0
+    }
+  ],
+  "decisions": [
+    {
+      "adr_id": "0001",
+      "title": "Dual-Ledger Architecture & 4-Tier Cloud-Compatible Dashboard",
+      "status": "accepted"
+    },
+    {
+      "adr_id": "0002",
+      "title": "Keep portable project summaries alongside the ledger",
+      "status": "accepted"
+    }
+  ],
+  "postmortems": []
+}

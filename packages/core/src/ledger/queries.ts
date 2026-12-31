@@ -350,7 +350,7 @@ export function listRuns(
   const limit = Math.max(1, Math.min(filters.limit ?? 50, 500));
   params.push(limit);
   const rows = db
-    .prepare(`SELECT * FROM runs ${where} ORDER BY ts_end DESC LIMIT ?`)
+    .prepare(`SELECT * FROM runs ${where} ORDER BY ts_end DESC, run_id DESC LIMIT ?`)
     .all<RunRow>(...params);
   return rows.map(mapRunRow);
 }
