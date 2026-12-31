@@ -1,0 +1,58 @@
+{
+  "name": "itiha",
+  "version": "0.1.0",
+  "description": "Local-first AI coding ledger, MCP server, and cloud-compatible provenance dashboard.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "bin": {
+    "itiha": "./dist/bin/itiha.js"
+  },
+  "files": [
+    "dist/",
+    "templates/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "ai",
+    "ledger",
+    "provenance",
+    "mcp",
+    "model-context-protocol",
+    "claude-code",
+    "codex",
+    "cursor",
+    "adr",
+    "local-first",
+    "sqlite",
+    "fts5"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vivekfyi/itiha.git"
+  },
+  "homepage": "https://github.com/vivekfyi/itiha#readme",
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/node": "^2.1.3",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "better-sqlite3": "^13.2.0",
+    "chokidar": "^6.0.1",
+    "commander": "^15.1.0",
+    "gray-matter": "^4.0.3",
+    "ulid": "^3.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@itiha/core": "workspace:*",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.15.0",
+    "tsup": "^9.0.0"
+  }
+}

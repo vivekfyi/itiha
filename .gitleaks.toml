@@ -1,0 +1,10 @@
+title = "itiha ledger secret scan"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow deterministic itiha redaction tokens"
+regexes = [
+  '''\[REDACTED:[A-Z0-9_]+:[a-f0-9]{8}\]''',
+]

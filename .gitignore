@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.tsbuildinfo
+*.log
+.DS_Store
+
+# itiha local generated artifacts (dogfooding)
+.itiha/ledger.db*
+.itiha/board/state.json
+.itiha/exports/
+.itiha/logs/
+.itiha/.write.lock

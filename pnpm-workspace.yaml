@@ -1,0 +1,7 @@
+packages:
+  - packages/*
+minimumReleaseAgeExclude:
+  - lucide-react@1.98.0
+allowBuilds:
+  better-sqlite3: true
+  esbuild: true

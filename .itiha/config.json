@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project_key": "ITH",
+  "project_name": "itiha",
+  "verify_cmd": "pnpm build && pnpm typecheck && pnpm test",
+  "max_attempts": 3,
+  "max_payload_bytes": 16384,
+  "budgets": {},
+  "scrubber": {
+    "entropy_base64_threshold": 4.5,
+    "entropy_hex_threshold": 3.3,
+    "extra_patterns": []
+  }
+}
